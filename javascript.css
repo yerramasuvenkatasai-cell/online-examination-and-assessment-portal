@@ -1,0 +1,21 @@
+function login(){
+
+let id=document.getElementById("userid").value;
+
+if(id.startsWith("5")){
+location.href="student-dashboard.html";
+}
+
+else if(id.startsWith("1")){
+location.href="faculty-dashboard.html";
+}
+
+else if(id.startsWith("9")){
+location.href="admin-dashboard.html";
+}
+
+else{
+alert("Invalid Login");
+}
+
+}

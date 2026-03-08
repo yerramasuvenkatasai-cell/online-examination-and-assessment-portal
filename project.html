@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduExam Portal — FWD</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d1117;--paper:#f5f3ee;--accent:#e8522a;--accent2:#2a7de8;
+  --muted:#6b7280;--card-bg:#fff;--border:#e2ddd6;
+  --success:#16a34a;--danger:#dc2626;
+  --grad:linear-gradient(135deg,#0d1117 0%,#1e3a5f 100%);
+  --co1:#7c3aed;--co2:#0891b2;--co3:#d97706;--co4:#16a34a;--co5:#dc2626;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);min-height:100vh;color:var(--ink);overflow-x:hidden;position:relative}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 50%,rgba(232,82,42,.05) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(42,125,232,.05) 0%,transparent 50%),url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23000' fill-opacity='.022'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* ── HEADER ── */
+.site-header{background:var(--grad);color:#fff;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 30px rgba(0,0,0,.28)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
+.header-sub{font-size:.7rem;color:rgba(255,255,255,.5);margin-top:2px;font-weight:400}
+.header-badge{font-size:.72rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 12px;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+
+/* ── LAYOUT ── */
+.main{position:relative;z-index:1;padding:44px 20px;min-height:calc(100vh - 64px);display:flex;align-items:flex-start;justify-content:center}
+.panel{display:none;width:100%}
+.panel.active{display:block;animation:fadeUp .38s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:38px;width:100%;max-width:460px;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04)}
+.card-wide{max-width:760px}
+.card-title{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:700;margin-bottom:5px}
+.card-sub{font-size:.875rem;color:var(--muted);margin-bottom:26px}
+
+/* ── ROLE TABS ── */
+.role-tabs{display:flex;background:var(--paper);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid var(--border)}
+.role-tab{flex:1;padding:10px;text-align:center;border-radius:9px;font-size:.84rem;font-weight:500;cursor:pointer;transition:all .2s;color:var(--muted);user-select:none}
+.role-tab.selected{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.role-tab:hover:not(.selected){background:rgba(0,0,0,.05);color:var(--ink)}
+
+/* ── FIELDS ── */
+.field{margin-bottom:15px}
+.field label{display:block;font-size:.78rem;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.94rem;background:var(--paper);color:var(--ink);transition:border-color .2s,box-shadow .2s;outline:none;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(42,125,232,.1);background:#fff}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--ink);color:#fff;width:100%}
+.btn-primary:hover{background:#1e3a5f;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.btn-accent{background:var(--accent);color:#fff;width:100%}
+.btn-accent:hover{background:#c93d1a;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--border);width:100%;margin-top:10px}
+.btn-outline:hover{border-color:var(--ink);background:var(--paper)}
+.btn-ghost{background:transparent;color:var(--muted);border:none;width:auto;padding:8px 12px;font-size:.85rem}
+.btn-ghost:hover{color:var(--ink)}
+.btn-sm{padding:6px 14px;font-size:.78rem;width:auto;border-radius:7px}
+.btn-danger{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:.8rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── CO BADGES ── */
+.co-badge{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 9px;border-radius:6px;white-space:nowrap;display:inline-block}
+.co-CO1{background:rgba(124,58,237,.12);color:var(--co1)}
+.co-CO2{background:rgba(8,145,178,.12);color:var(--co2)}
+.co-CO3{background:rgba(217,119,6,.12);color:var(--co3)}
+.co-CO4{background:rgba(22,163,74,.12);color:var(--co4)}
+.co-CO5{background:rgba(220,38,38,.12);color:var(--co5)}
+.co-MATH{background:rgba(15,118,110,.12);color:#0f766e}
+.co-DSA{background:rgba(180,83,9,.12);color:#b45309}
+.co-JAVA{background:rgba(234,88,12,.12);color:#ea580c}
+
+/* ── PROGRESS BAR ── */
+.progress-section{margin-bottom:26px}
+.progress-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.progress-title{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.progress-count{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--ink)}
+.progress-track{display:flex;gap:6px;margin-bottom:8px}
+.progress-seg{flex:1;height:8px;border-radius:99px;background:var(--border);transition:background .4s,transform .2s}
+.progress-seg.done{transform:scaleY(1.15)}
+.progress-labels{display:flex;gap:6px}
+.progress-label{flex:1;font-size:.65rem;text-align:center;color:var(--muted);font-weight:500;transition:color .3s}
+.progress-label.done{font-weight:700}
+
+/* ── CO LIST (dashboard) ── */
+.co-list{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.co-list-item{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;border:2px solid var(--border);background:var(--paper);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.co-list-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:99px 0 0 99px;background:var(--co-color,var(--border));transition:width .2s}
+.co-list-item:hover{background:#fff;border-color:var(--co-color,var(--border));box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateX(3px)}
+.co-list-item.selected-co{background:#fff;border-color:var(--co-color,var(--border));box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.co-list-item.selected-co::before{width:6px}
+.co-list-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;color:#fff;flex-shrink:0}
+.co-list-body{flex:1;min-width:0}
+.co-list-label{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--ink)}
+.co-list-sub{font-size:.76rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-list-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.co-done-pill{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(22,163,74,.12);color:var(--success)}
+.co-arrow{color:var(--muted);font-size:1rem;transition:transform .2s}
+.co-list-item:hover .co-arrow{transform:translateX(3px)}
+
+/* ── CO PREVIEW PAGE ── */
+.preview-hero{border-radius:16px;padding:28px 28px 24px;margin-bottom:22px;color:#fff;position:relative;overflow:hidden}
+.preview-hero::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
+.preview-co-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.8;margin-bottom:6px}
+.preview-co-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;line-height:1.2;margin-bottom:8px}
+.preview-co-btl{font-size:.8rem;opacity:.75}
+.preview-meta-row{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.preview-meta-chip{background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:10px 16px;flex:1;min-width:120px}
+.preview-meta-chip .chip-val{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--ink)}
+.preview-meta-chip .chip-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.syllabus-section{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+.syllabus-section-title{font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+.topic-grid{display:flex;flex-wrap:wrap;gap:7px}
+.topic-chip{background:#fff;border:1px solid var(--border);border-radius:8px;padding:5px 11px;font-size:.78rem;color:var(--ink);line-height:1.4}
+.preview-btns{display:flex;gap:10px;margin-top:4px}
+.preview-btns .btn{flex:1;margin:0}
+
+/* ── STATS ── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.stat-card{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:18px}
+.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800}
+.stat-label{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ── EXAM ── */
+.exam-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px}
+.timer-box{background:var(--ink);color:#fff;padding:10px 20px;border-radius:10px;font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:2px;transition:background .3s}
+.timer-box.danger{background:var(--danger);animation:shake .5s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.question-block{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px;transition:box-shadow .2s}
+.question-block:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.q-num{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700;margin-bottom:5px}
+.q-text{font-size:.97rem;font-weight:500;margin-bottom:12px}
+.option-label{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:8px;margin-bottom:7px;cursor:pointer;border:1.5px solid transparent;transition:all .15s;font-size:.88rem}
+.option-label:hover{background:#fff;border-color:var(--accent2)}
+.option-label input[type=radio]{accent-color:var(--accent2);width:15px;height:15px}
+
+/* ── LEADERBOARD ── */
+.lb-row{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-radius:10px;margin-bottom:7px;background:var(--paper);border:1px solid var(--border);font-size:.88rem;gap:8px}
+.lb-rank{font-family:'Syne',sans-serif;font-weight:700;width:26px;text-align:center}
+.lb-rank.gold{color:#d97706}.lb-rank.silver{color:#6b7280}.lb-rank.bronze{color:#92400e}
+.lb-score{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent2)}
+
+/* ── FACULTY ── */
+.q-item{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-radius:10px;background:var(--paper);border:1px solid var(--border);margin-bottom:7px;font-size:.85rem;gap:10px}
+.q-item-text{flex:1}
+
+/* ── MISC ── */
+.section-title{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 11px}
+.chart-wrap{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:18px}
+.toast{position:fixed;bottom:28px;right:28px;background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;font-size:.88rem;font-weight:500;z-index:999;box-shadow:0 8px 30px rgba(0,0,0,.22);animation:slideIn .3s ease;max-width:310px}
+.toast.success{background:var(--success)}.toast.error{background:var(--danger)}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.score-display{text-align:center;padding:28px 0}
+.score-big{font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;color:var(--accent);line-height:1}
+.score-out-of{color:var(--muted);font-size:1.1rem;margin-top:4px}
+.score-msg{margin-top:14px;font-size:1.05rem;font-weight:500}
+.empty-state{text-align:center;padding:28px;color:var(--muted);font-size:.875rem}
+.empty-icon{font-size:2.2rem;margin-bottom:8px}
+.user-bar{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:13px 17px;margin-bottom:22px}
+.user-info{display:flex;align-items:center;gap:12px}
+.user-avatar{width:40px;height:40px;background:var(--grad);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.user-name{font-weight:600;font-size:.93rem}
+.user-role{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+@media(max-width:540px){
+  .card{padding:22px 16px}
+  .dash-grid{grid-template-columns:1fr}
+  .site-header{padding:13px 16px}
+  .exam-header{flex-direction:column;align-items:flex-start}
+  .preview-btns{flex-direction:column}
+  .preview-meta-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    <div>
+      <div>EduExam</div>
+      <div class="header-sub">Full Stack Web Development — FWD</div>
+    </div>
+  </div>
+  <div class="header-badge">CO Assessment Portal</div>
+</header>
+
+<div class="main">
+
+<!-- ══ LOGIN ══ -->
+<div id="loginPanel" class="panel active">
+  <div style="text-align:center;margin-bottom:28px;animation:fadeUp .4s ease">
+    <div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:var(--grad);border-radius:18px;margin-bottom:16px;box-shadow:0 8px 24px rgba(13,17,23,.22)">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="6" width="24" height="18" rx="3" stroke="white" stroke-width="2" fill="none"/>
+        <path d="M10 14h12M10 18h7" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="23" cy="24" r="5" fill="#e8522a"/>
+        <path d="M21 24l1.5 1.5L25 22" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1 style="font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--ink);line-height:1.2;letter-spacing:-.4px;margin-bottom:8px">Online Examination &amp;<br>Assessment Portal</h1>
+    <p style="font-size:.82rem;color:var(--muted);max-width:320px;margin:0 auto;line-height:1.55">A unified platform for students, faculty and administrators — conduct, manage and analyse assessments seamlessly.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <span style="font-size:.68rem;background:rgba(124,58,237,.1);color:#7c3aed;border:1px solid rgba(124,58,237,.2);padding:3px 10px;border-radius:20px;font-weight:600">CO1–CO5</span>
+      <span style="font-size:.68rem;background:rgba(8,145,178,.1);color:#0891b2;border:1px solid rgba(8,145,178,.2);padding:3px 10px;border-radius:20px;font-weight:600">MATH</span>
+      <span style="font-size:.68rem;background:rgba(180,83,9,.1);color:#b45309;border:1px solid rgba(180,83,9,.2);padding:3px 10px;border-radius:20px;font-weight:600">DSA</span>
+      <span style="font-size:.68rem;background:rgba(234,88,12,.1);color:#ea580c;border:1px solid rgba(234,88,12,.2);padding:3px 10px;border-radius:20px;font-weight:600">Java</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Welcome back</div>
+    <div class="card-sub">Sign in to access your dashboard</div>
+    <div class="role-tabs">
+      <div class="role-tab selected" onclick="selectRole('student',this)">Student</div>
+      <div class="role-tab" onclick="selectRole('faculty',this)">Faculty</div>
+      <div class="role-tab" onclick="selectRole('admin',this)">Admin</div>
+    </div>
+    <div class="field"><label>Full Name</label><input type="text" id="loginName" placeholder="Enter your full name"></div>
+    <div class="field"><label>Login ID</label><input type="text" id="loginId" placeholder="Enter your ID"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()"></div>
+    <button class="btn btn-primary" onclick="login()">Sign In →</button>
+    <div class="divider">or</div>
+    <button class="btn btn-outline" style="margin-top:0" onclick="showPanel('registerPanel')">Create Account</button>
+  </div>
+</div>
+
+<!-- ══ REGISTER ══ -->
+<div id="registerPanel" class="panel">
+  <div class="card">
+    <div class="card-title">Create account</div>
+    <div class="card-sub" id="regHint">Choose your role below</div>
+    <div class="role-tabs">
+      <div class="role-tab selected" onclick="selectRegRole('student',this)">Student</div>
+      <div class="role-tab" onclick="selectRegRole('faculty',this)">Faculty</div>
+      <div class="role-tab" onclick="selectRegRole('admin',this)">Admin</div>
+    </div>
+    <div class="field"><label>Full Name</label><input type="text" id="regName" placeholder="Enter your full name"></div>
+    <div class="field"><label id="regIdLabel">Student ID</label><input type="text" id="regId" placeholder="e.g. 5001"></div>
+    <div class="field"><label>Password</label><input type="password" id="regPass" placeholder="e.g. 3••••"></div>
+    <div class="field"><label>Confirm Password</label><input type="password" id="regPass2" placeholder="Repeat password"></div>
+    <button class="btn btn-primary" onclick="register()">Register →</button>
+    <button class="btn btn-outline" onclick="showPanel('loginPanel')">Back to Login</button>
+  </div>
+</div>
+
+<!-- ══ STUDENT DASHBOARD ══ -->
+<div id="studentPanel" class="panel">
+  <div class="card card-wide">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" id="stuAvatar">S</div>
+        <div><div class="user-name" id="stuName">Student</div><div class="user-role">Student Portal</div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="dash-grid">
+      <div class="stat-card"><div class="stat-num" id="stuBestScore">—</div><div class="stat-label">Best Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="stuExamCount">0</div><div class="stat-label">Exams Taken</div></div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-title">Subject Progress</span>
+        <span class="progress-count"><span id="progressDone">0</span> / 8 Subjects Attempted</span>
+      </div>
+      <div class="progress-track" id="progressTrack">
+        <div class="progress-seg" id="seg-CO1" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-CO2" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-CO3" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-CO4" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-CO5" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-MATH" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-DSA" style="background:var(--border)"></div>
+        <div class="progress-seg" id="seg-JAVA" style="background:var(--border)"></div>
+      </div>
+      <div class="progress-labels">
+        <div class="progress-label" id="plbl-CO1">CO1</div>
+        <div class="progress-label" id="plbl-CO2">CO2</div>
+        <div class="progress-label" id="plbl-CO3">CO3</div>
+        <div class="progress-label" id="plbl-CO4">CO4</div>
+        <div class="progress-label" id="plbl-CO5">CO5</div>
+        <div class="progress-label" id="plbl-MATH">MATH</div>
+        <div class="progress-label" id="plbl-DSA">DSA</div>
+        <div class="progress-label" id="plbl-JAVA">JAVA</div>
+      </div>
+    </div>
+
+    <!-- CO LIST -->
+    <div class="section-title">Select Course Outcome</div>
+    <div class="co-list" id="coList"></div>
+
+    <!-- LEADERBOARD -->
+    <div class="section-title">Leaderboard</div>
+    <div id="leaderboard"><div class="empty-state"><div class="empty-icon">🏆</div>No scores yet</div></div>
+  </div>
+</div>
+
+<!-- ══ CO PREVIEW ══ -->
+<div id="previewPanel" class="panel">
+  <div class="card card-wide">
+    <!-- back link -->
+    <button class="btn btn-ghost" style="margin-bottom:16px;padding-left:0" onclick="showPanel('studentPanel')">← Back to Dashboard</button>
+
+    <!-- hero -->
+    <div class="preview-hero" id="previewHero">
+      <div class="preview-co-label" id="previewLabel">CO1</div>
+      <div class="preview-co-title" id="previewTitle">Internet & HTML Basics</div>
+      <div class="preview-co-btl" id="previewBtl">BTL 3 — Apply · PO3, PO9, PSO1</div>
+    </div>
+
+    <!-- meta chips -->
+    <div class="preview-meta-row">
+      <div class="preview-meta-chip">
+        <div class="chip-val" id="previewQCount">8</div>
+        <div class="chip-label">Questions Available</div>
+      </div>
+      <div class="preview-meta-chip">
+        <div class="chip-val">60s</div>
+        <div class="chip-label">Time Limit</div>
+      </div>
+      <div class="preview-meta-chip">
+        <div class="chip-val" id="previewAttempts">0</div>
+        <div class="chip-label">Your Attempts</div>
+      </div>
+      <div class="preview-meta-chip">
+        <div class="chip-val" id="previewBest">—</div>
+        <div class="chip-label">Your Best Score</div>
+      </div>
+    </div>
+
+    <!-- full syllabus topics -->
+    <div id="syllabusTopics"></div>
+
+    <!-- action buttons -->
+    <div class="preview-btns">
+      <button class="btn btn-outline" onclick="showPanel('studentPanel')">← Back</button>
+      <button class="btn btn-accent" onclick="startExam()">Start Exam ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXAM ══ -->
+<div id="examPanel" class="panel">
+  <div class="card card-wide">
+    <div class="exam-header">
+      <div>
+        <div class="card-title" id="examTitle">Exam</div>
+        <div class="card-sub" id="examSubLabel">Good luck!</div>
+      </div>
+      <div class="timer-box" id="timer">01:00</div>
+    </div>
+    <div id="questionsList"></div>
+    <button class="btn btn-primary" style="margin-top:18px" onclick="submitExam()">Submit Exam →</button>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="resultPanel" class="panel">
+  <div class="card" style="text-align:center">
+    <div class="score-display">
+      <div class="co-badge" id="resultCOBadge" style="margin-bottom:14px;font-size:.8rem"></div>
+      <div class="score-big" id="resultScore">0</div>
+      <div class="score-out-of" id="resultOutOf">out of 0</div>
+      <div class="score-msg" id="resultMsg"></div>
+    </div>
+    <button class="btn btn-primary" onclick="goToDashboard()">Back to Dashboard →</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="retryExam()">Retry this CO</button>
+  </div>
+</div>
+
+<!-- ══ FACULTY ══ -->
+<div id="facultyPanel" class="panel">
+  <div class="card card-wide">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#2a7de8,#1e3a5f)" id="facAvatar">F</div>
+        <div><div class="user-name" id="facName">Faculty</div><div class="user-role">Faculty Portal</div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Faculty tabs -->
+    <div class="role-tabs" style="margin-bottom:24px">
+      <div class="role-tab selected" id="ftab-questions" onclick="switchFacTab('questions',this)">My Questions</div>
+      <div class="role-tab" id="ftab-results" onclick="switchFacTab('results',this)">Student Results</div>
+    </div>
+
+    <!-- Questions tab -->
+    <div id="facQuestionsTab">
+      <div class="section-title" style="margin-top:0">Add New Question</div>
+      <div class="field">
+        <label>Subject / Course Outcome</label>
+        <select id="fSubject">
+          <option value="CO1">CO1 — Internet Fundamentals, HTML &amp; Introductory CSS Styling</option>
+          <option value="CO2">CO2 — HTML Forms, Semantic Tags &amp; Comprehensive CSS Layouts</option>
+          <option value="CO3">CO3 — JavaScript Programming Essentials</option>
+          <option value="CO4">CO4 — JavaScript Interactivity &amp; DOM</option>
+          <option value="CO5">CO5 — Advanced Web Development &amp; Deployment</option>
+          <option value="MATH">MATH — Mathematics with AI</option>
+          <option value="DSA">DSA — Data Structures &amp; Algorithms</option>
+          <option value="JAVA">JAVA — Java with DSA</option>
+        </select>
+      </div>
+      <div class="field"><label>Question</label><input type="text" id="fQuestion" placeholder="Enter the question text"></div>
+      <div class="field"><label>Option 1</label><input type="text" id="fOpt1" placeholder="First option"></div>
+      <div class="field"><label>Option 2</label><input type="text" id="fOpt2" placeholder="Second option"></div>
+      <div class="field"><label>Option 3</label><input type="text" id="fOpt3" placeholder="Third option"></div>
+      <div class="field">
+        <label>Correct Answer</label>
+        <select id="fAnswer"><option value="1">Option 1</option><option value="2">Option 2</option><option value="3">Option 3</option></select>
+      </div>
+      <button class="btn btn-accent" onclick="addQuestion()">Add Question +</button>
+      <div class="section-title">My Question Bank (<span id="qCount">0</span>)</div>
+      <div id="questionBank"><div class="empty-state"><div class="empty-icon">📝</div>Loading…</div></div>
+    </div>
+
+    <!-- Results tab -->
+    <div id="facResultsTab" style="display:none">
+      <div class="dash-grid" style="margin-top:0">
+        <div class="stat-card"><div class="stat-num" id="facTotalExams">0</div><div class="stat-label">Total Attempts</div></div>
+        <div class="stat-card"><div class="stat-num" id="facAvgScore">—</div><div class="stat-label">Avg Score</div></div>
+      </div>
+      <div class="section-title" style="margin-top:8px">Results for My Questions</div>
+      <div id="facResults"><div class="empty-state"><div class="empty-icon">📊</div>No results yet</div></div>
+      <div class="section-title">Score Chart</div>
+      <div class="chart-wrap"><canvas id="facScoreChart" height="200"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="adminPanel" class="panel">
+  <div class="card card-wide">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#e8522a,#c93d1a)" id="admAvatar">A</div>
+        <div><div class="user-name" id="admName">Admin</div><div class="user-role">Admin Portal</div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+    <div class="dash-grid">
+      <div class="stat-card"><div class="stat-num" id="admTotalExams">0</div><div class="stat-label">Total Exams</div></div>
+      <div class="stat-card"><div class="stat-num" id="admAvgScore">—</div><div class="stat-label">Avg Score</div></div>
+    </div>
+    <div class="section-title">Average Score per CO</div>
+    <div class="chart-wrap"><canvas id="scoreChart" height="200"></canvas></div>
+    <div class="section-title">All Results</div>
+    <div id="adminResults"><div class="empty-state"><div class="empty-icon">📊</div>No results yet</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+/* ════════════════════════════════════════
+   SYLLABUS META  (CO1–CO5 per syllabus + MATH + DSA)
+════════════════════════════════════════ */
+const CO_META = {
+  CO1:{
+    label:'CO1', name:'Internet Fundamentals, HTML & Introductory CSS Styling', color:'#7c3aed',
+    btl:'BTL 3 — Apply · PO3, PO9, PSO1',
+    sections:[
+      {title:'Internet & Web Concepts',
+       topics:['Internet fundamentals','HTTP/HTTPS protocols','Web client-server architecture','Browser basics','Web hosting and domain concepts']},
+      {title:'HTML Document Structure & Content',
+       topics:['HTML document structure','Headings','Paragraphs','Links']},
+      {title:'Introductory CSS Styling',
+       topics:['CSS syntax','Core selectors','Typography essentials','Color representations','Foundational spacing: padding, margin, border']}
+    ]
+  },
+  CO2:{
+    label:'CO2', name:'HTML Forms, Semantic Tags & Comprehensive CSS Layouts', color:'#0891b2',
+    btl:'BTL 3 — Apply · PO3, PO9, PSO1',
+    sections:[
+      {title:'Forms & Input Handling',
+       topics:['Forms','Form elements','Advanced input attributes','Input types','Forms validation']},
+      {title:'Semantic & Structured Content',
+       topics:['Semantic tags','Tables','Media tags','Accessibility attributes']},
+      {title:'Comprehensive CSS Layouts & Styling',
+       topics:['Advanced selectors','Typography','Flexbox','CSS Grid','Block layout','Media queries','CSS transitions','CSS animations','CSS functions','CSS custom properties','Bootstrap CSS utilities','SCSS basics','Theme management using CSS custom properties','Responsive layouts without frameworks','Styling for interactivity','Accessibility styling hints']}
+    ]
+  },
+  CO3:{
+    label:'CO3', name:'JavaScript Programming Essentials', color:'#d97706',
+    btl:'BTL 3 — Apply · PO3, PO9, PSO1',
+    sections:[
+      {title:'JavaScript Fundamentals',
+       topics:['Basic expressions and operators','Conditions','Loops','Functions','Arrow functions','Callback functions']},
+      {title:'Objects & Arrays',
+       topics:['Objects','Object inheritance','Array methods','Number literals: hexadecimal','Number literals: scientific notation']}
+    ]
+  },
+  CO4:{
+    label:'CO4', name:'JavaScript Interactivity & DOM', color:'#16a34a',
+    btl:'BTL 3 — Apply · PO3, PO9, PSO1',
+    sections:[
+      {title:'DOM & Events',
+       topics:['Event handling','DOM manipulation']},
+      {title:'Storage & Async Programming',
+       topics:['Browser storage','Asynchronous programming','Promises']}
+    ]
+  },
+  CO5:{
+    label:'CO5', name:'Advanced Web Development & Deployment', color:'#dc2626',
+    btl:'BTL 3 — Apply · PO3, PO9, PSO1',
+    sections:[
+      {title:'Exception Handling & Modules',
+       topics:['Exception handling','ES6 modules']},
+      {title:'Forms & API Integration',
+       topics:['Form validation with JavaScript','Handling user input dynamically','API integration']},
+      {title:'Optimisation, SEO & Deployment',
+       topics:['Optimize page load times','Implement meta tags for SEO-friendly pages','Understand CORS','Deploying the Project']}
+    ]
+  },
+  MATH:{
+    label:'MATH', name:'Mathematics with AI', color:'#0f766e',
+    btl:'BTL 3 — Apply',
+    sections:[
+      {title:'Foundational Mathematics',
+       topics:['Number systems','Algebra & equations','Functions & graphs','Logarithms & exponents','Matrices & determinants']},
+      {title:'Probability & Statistics',
+       topics:['Probability theory','Bayes theorem','Descriptive statistics','Normal & Binomial distributions','Hypothesis testing']},
+      {title:'Calculus & Linear Algebra',
+       topics:['Differentiation & integration','Gradient descent basics','Vectors & dot products','Eigenvalues & eigenvectors','Dimensionality reduction']},
+      {title:'AI & Mathematics Connections',
+       topics:['Mathematical foundations of ML','Loss functions','Optimisation methods','Neural network math','Data normalisation']}
+    ]
+  },
+  DSA:{
+    label:'DSA', name:'Data Structures & Algorithms', color:'#b45309',
+    btl:'BTL 3 — Apply',
+    sections:[
+      {title:'Data Structures',
+       topics:['Arrays & Strings','Linked Lists (Singly, Doubly)','Stacks & Queues','Trees (Binary, BST, AVL)','Graphs','Hash Tables','Heaps']},
+      {title:'Sorting & Searching',
+       topics:['Bubble Sort','Selection Sort','Insertion Sort','Merge Sort','Quick Sort','Binary Search','Linear Search']},
+      {title:'Algorithm Design',
+       topics:['Recursion','Divide & Conquer','Greedy algorithms','Dynamic Programming','Backtracking']},
+      {title:'Complexity Analysis',
+       topics:['Big-O notation','Time complexity','Space complexity','Best / Average / Worst case','Amortised analysis']}
+    ]
+  },
+  JAVA:{
+    label:'JAVA', name:'Java with DSA', color:'#ea580c',
+    btl:'BTL 3 — Apply',
+    sections:[
+      {title:'Java Fundamentals',
+       topics:['Java syntax & structure','Data types & variables','Operators & expressions','Control flow (if, switch, loops)','Methods & recursion','Object-Oriented Programming (classes, objects, inheritance, polymorphism)']},
+      {title:'Java Arrays & Strings',
+       topics:['1D & 2D arrays in Java','Array traversal & manipulation','String class methods','StringBuilder & StringBuffer','Character arrays']},
+      {title:'Java Collections & DSA',
+       topics:['ArrayList','LinkedList in Java','Stack (java.util.Stack)','Queue & Deque','HashMap & HashSet','TreeMap & TreeSet','PriorityQueue (Heap)']},
+      {title:'DSA Implementations in Java',
+       topics:['Binary Search in Java','Bubble, Selection & Insertion Sort','Merge Sort & Quick Sort in Java','Binary Search Tree (BST) in Java','Graph traversal: BFS & DFS in Java','Dynamic Programming with Java','Recursion in Java']}
+    ]
+  }
+};
+
+/* ════════════════════════════════════════
+   SEED QUESTIONS — strictly syllabus-mapped
+   Faculty must add their own; these are defaults
+════════════════════════════════════════ */
+const SEED = [
+  // ── CO1: Internet Fundamentals, HTML & Introductory CSS ──
+  {subject:'CO1',q:'What does HTTP stand for?',options:['HyperText Transfer Protocol','HighText Transfer Protocol','HyperText Transmission Process'],answer:'1'},
+  {subject:'CO1',q:'Which HTML tag creates the largest heading on a page?',options:['<h6>','<heading>','<h1>'],answer:'3'},
+  {subject:'CO1',q:'Which protocol adds encryption to HTTP for secure communication?',options:['FTP','HTTPS','SMTP'],answer:'2'},
+  {subject:'CO1',q:'In a web client-server model, what does the client send to the server?',options:['A response','A request','A database query'],answer:'2'},
+  {subject:'CO1',q:'Which CSS property controls the space INSIDE an element\'s border?',options:['margin','border-gap','padding'],answer:'3'},
+  {subject:'CO1',q:'Which HTML element is the root of an HTML document?',options:['<body>','<head>','<html>'],answer:'3'},
+  {subject:'CO1',q:'Which CSS selector targets elements by their class name?',options:['.className','#idName','elementName'],answer:'1'},
+  {subject:'CO1',q:'Which CSS property changes the text color of an element?',options:['background-color','font-color','color'],answer:'3'},
+  {subject:'CO1',q:'What is the correct HTML tag for a paragraph?',options:['<para>','<p>','<pg>'],answer:'2'},
+  {subject:'CO1',q:'Which HTML tag is used to create a hyperlink?',options:['<link>','<href>','<a>'],answer:'3'},
+
+  // ── CO2: HTML Forms, Semantic Tags & Comprehensive CSS Layouts ──
+  {subject:'CO2',q:'Which HTML attribute makes a form input field mandatory?',options:['placeholder','required','readonly'],answer:'2'},
+  {subject:'CO2',q:'Which semantic HTML tag represents the main navigation of a page?',options:['<nav>','<aside>','<div>'],answer:'1'},
+  {subject:'CO2',q:'Which CSS property activates Flexbox on a container?',options:['display:block','display:flex','float:left'],answer:'2'},
+  {subject:'CO2',q:'What is the purpose of a CSS media query?',options:['Query a database','Apply styles based on viewport size','Fetch external resources'],answer:'2'},
+  {subject:'CO2',q:'Which input type renders a date picker in the browser?',options:['type="text"','type="number"','type="date"'],answer:'3'},
+  {subject:'CO2',q:'Which HTML tag represents a table row?',options:['<td>','<th>','<tr>'],answer:'3'},
+  {subject:'CO2',q:'Which Bootstrap utility class makes a column take half the row on medium screens?',options:['col-md-6','col-sm-12','col-lg-4'],answer:'1'},
+  {subject:'CO2',q:'Which CSS property is used to create smooth visual changes over time?',options:['animation','display','transition'],answer:'1'},
+  {subject:'CO2',q:'Which CSS feature allows you to define reusable values with -- prefix?',options:['SCSS variables','CSS custom properties','Bootstrap utilities'],answer:'2'},
+  {subject:'CO2',q:'Which semantic tag marks supplementary content alongside main content?',options:['<section>','<aside>','<footer>'],answer:'2'},
+
+  // ── CO3: JavaScript Programming Essentials ──
+  {subject:'CO3',q:'Which JavaScript operator checks both value AND type equality?',options:['==','!=','==='],answer:'3'},
+  {subject:'CO3',q:'Which array method creates a new array by applying a function to each element?',options:['forEach()','filter()','map()'],answer:'3'},
+  {subject:'CO3',q:'What is the correct syntax for an arrow function in JavaScript?',options:['function() {}','fn => {}','() => {}'],answer:'3'},
+  {subject:'CO3',q:'Which loop is best for iterating directly over array values?',options:['for...in','while','for...of'],answer:'3'},
+  {subject:'CO3',q:'What is the hexadecimal literal 0xFF equal to in decimal?',options:['15','255','128'],answer:'2'},
+  {subject:'CO3',q:'Which array method returns only elements that pass a test function?',options:['map()','filter()','reduce()'],answer:'2'},
+  {subject:'CO3',q:'A callback function is…',options:['A self-invoking function','A function passed as an argument to another function','A function declared inside a class'],answer:'2'},
+  {subject:'CO3',q:'Which keyword is used to define a function in JavaScript?',options:['def','func','function'],answer:'3'},
+  {subject:'CO3',q:'Which statement is used for conditional branching in JavaScript?',options:['loop','switch','repeat'],answer:'2'},
+  {subject:'CO3',q:'What does object inheritance allow in JavaScript?',options:['An object to copy array methods','An object to acquire properties from another object','An object to store functions only'],answer:'2'},
+
+  // ── CO4: JavaScript Interactivity & DOM ──
+  {subject:'CO4',q:'Which DOM method selects a single element matching a CSS selector?',options:['getElementById()','querySelector()','getElementsByClass()'],answer:'2'},
+  {subject:'CO4',q:'Which event fires when a user clicks an HTML element?',options:['onhover','onfocus','onclick'],answer:'3'},
+  {subject:'CO4',q:'What does localStorage.setItem() do?',options:['Clears browser storage','Sends data to a server','Saves a key-value pair in browser storage persistently'],answer:'3'},
+  {subject:'CO4',q:'A JavaScript Promise represents…',options:['A future value from an asynchronous operation','A CSS animation callback','A session cookie'],answer:'1'},
+  {subject:'CO4',q:'Which DOM method appends a child element inside a parent element?',options:['removeChild()','setAttribute()','appendChild()'],answer:'3'},
+  {subject:'CO4',q:'Which keyword makes an async function pause until a Promise resolves?',options:['defer','yield','await'],answer:'3'},
+  {subject:'CO4',q:'Which event fires when the value of an input field changes?',options:['onsubmit','onchange','onkeydown'],answer:'2'},
+  {subject:'CO4',q:'Which browser storage type persists data even after the browser is closed?',options:['sessionStorage','cookieStorage','localStorage'],answer:'3'},
+  {subject:'CO4',q:'What does DOM stand for?',options:['Document Object Model','Data Object Management','Document Oriented Markup'],answer:'1'},
+  {subject:'CO4',q:'Which DOM property sets or retrieves the HTML content inside an element?',options:['textContent','src','innerHTML'],answer:'3'},
+
+  // ── CO5: Advanced Web Development & Deployment ──
+  {subject:'CO5',q:'What does CORS stand for?',options:['Cross-Origin Resource Sharing','Client Object Routing System','Cross-Origin Request Schema'],answer:'1'},
+  {subject:'CO5',q:'Which ES6 keyword is used to export a function from a module?',options:['module','include','export'],answer:'3'},
+  {subject:'CO5',q:'Which meta tag is most important for making a page SEO-friendly?',options:['<meta charset>','<meta name="description">','<meta http-equiv>'],answer:'2'},
+  {subject:'CO5',q:'What does a try...catch block do in JavaScript?',options:['Handles runtime exceptions gracefully','Imports external modules','Declares async functions'],answer:'1'},
+  {subject:'CO5',q:'Which built-in Web API is used to call a REST endpoint?',options:['ajax()','fetch()','request()'],answer:'2'},
+  {subject:'CO5',q:'Minimising and compressing assets primarily helps to…',options:['Improve code readability','Reduce page load times','Add inline documentation'],answer:'2'},
+  {subject:'CO5',q:'Which ES6 syntax imports a named export from another module?',options:['require("mod")','import { fn } from "mod"','include fn from "mod"'],answer:'2'},
+  {subject:'CO5',q:'Which HTML tag should contain SEO meta tags?',options:['<body>','<footer>','<head>'],answer:'3'},
+  {subject:'CO5',q:'What is the purpose of handling user input dynamically with JavaScript?',options:['To style elements','To update the page without a reload','To deploy the project'],answer:'2'},
+  {subject:'CO5',q:'CORS is configured on which side of a web application?',options:['Client (browser)','CDN','Server'],answer:'3'},
+
+  // ── MATH: Mathematics with AI ──
+  {subject:'MATH',q:'What is the derivative of x² with respect to x?',options:['x','2','2x'],answer:'3'},
+  {subject:'MATH',q:'Which theorem relates prior and posterior probabilities?',options:['Pythagoras theorem','Bayes theorem','Central limit theorem'],answer:'2'},
+  {subject:'MATH',q:'In a normal distribution, ~68% of data falls within how many standard deviations of the mean?',options:['2','3','1'],answer:'3'},
+  {subject:'MATH',q:'What is the dot product of vectors [1,2] and [3,4]?',options:['14','10','11'],answer:'3'},
+  {subject:'MATH',q:'Gradient descent is an optimisation algorithm used to…',options:['Sort datasets','Minimise a loss function','Calculate matrix rank'],answer:'2'},
+  {subject:'MATH',q:'Which matrix operation underlies Principal Component Analysis (PCA)?',options:['Matrix addition','Matrix subtraction','Eigenvalue decomposition'],answer:'3'},
+  {subject:'MATH',q:'log₂(8) equals…',options:['2','4','3'],answer:'3'},
+  {subject:'MATH',q:'Which of these is a measure of data spread?',options:['Mean','Standard deviation','Mode'],answer:'2'},
+  {subject:'MATH',q:'What is the result of multiplying a matrix by its inverse?',options:['Zero matrix','Identity matrix','Transpose matrix'],answer:'2'},
+  {subject:'MATH',q:'In machine learning, a loss function measures…',options:['Model training speed','Error between predicted and actual values','Number of layers in a network'],answer:'2'},
+
+  // ── DSA: Data Structures & Algorithms ──
+  {subject:'DSA',q:'Which data structure operates on a LIFO (Last In First Out) principle?',options:['Queue','Heap','Stack'],answer:'3'},
+  {subject:'DSA',q:'What is the average time complexity of Binary Search?',options:['O(n)','O(log n)','O(n²)'],answer:'2'},
+  {subject:'DSA',q:'Which sorting algorithm repeatedly divides the array and merges sorted halves?',options:['Bubble Sort','Insertion Sort','Merge Sort'],answer:'3'},
+  {subject:'DSA',q:'In a Binary Search Tree, where is the smallest value located?',options:['Root node','Rightmost node','Leftmost node'],answer:'3'},
+  {subject:'DSA',q:'Which data structure provides O(1) average lookup using key-value pairs?',options:['Array','Linked List','Hash Table'],answer:'3'},
+  {subject:'DSA',q:'Which algorithm design technique solves problems using previously computed sub-results?',options:['Greedy','Backtracking','Dynamic Programming'],answer:'3'},
+  {subject:'DSA',q:'A Queue follows which access principle?',options:['LIFO','Random access','FIFO'],answer:'3'},
+  {subject:'DSA',q:'What is the worst-case time complexity of Bubble Sort?',options:['O(log n)','O(n log n)','O(n²)'],answer:'3'},
+  {subject:'DSA',q:'Which traversal visits nodes in Left → Root → Right order?',options:['Pre-order','Post-order','In-order'],answer:'3'},
+  {subject:'DSA',q:'Which data structure uses nodes with pointers to the next node?',options:['Array','Linked List','Stack'],answer:'2'},
+
+  // ── JAVA: Java with DSA ──
+  {subject:'JAVA',q:'Which keyword is used to create a class in Java?',options:['object','define','class'],answer:'3'},
+  {subject:'JAVA',q:'Which Java collection class implements a dynamic array?',options:['LinkedList','HashMap','ArrayList'],answer:'3'},
+  {subject:'JAVA',q:'What is the time complexity of accessing an element in a Java ArrayList by index?',options:['O(n)','O(log n)','O(1)'],answer:'3'},
+  {subject:'JAVA',q:'Which Java class is used to implement a stack data structure from java.util?',options:['Queue','Stack','Deque'],answer:'2'},
+  {subject:'JAVA',q:'What does the following return? Collections.sort(list) — where list is an ArrayList of integers?',options:['Reverses the list','Sorts in ascending order','Sorts in descending order'],answer:'2'},
+  {subject:'JAVA',q:'Which Java interface does LinkedList implement that gives it Queue behaviour?',options:['List','Deque','Set'],answer:'2'},
+  {subject:'JAVA',q:'In Java, which keyword enables a subclass to inherit from a parent class?',options:['implements','super','extends'],answer:'3'},
+  {subject:'JAVA',q:'Which Java collection uses key-value pairs for O(1) average lookup?',options:['TreeSet','ArrayList','HashMap'],answer:'3'},
+  {subject:'JAVA',q:'What is the output of: int[] arr = {5,3,1}; Arrays.sort(arr); System.out.println(arr[0]);',options:['5','3','1'],answer:'3'},
+  {subject:'JAVA',q:'Which traversal of a Binary Search Tree in Java visits nodes in sorted order?',options:['Pre-order','In-order','Post-order'],answer:'2'},
+  {subject:'JAVA',q:'Which Java data structure follows FIFO and is best for BFS graph traversal?',options:['Stack','PriorityQueue','Queue'],answer:'3'},
+  {subject:'JAVA',q:'What is the worst-case time complexity of Quick Sort implemented in Java?',options:['O(n log n)','O(n)','O(n²)'],answer:'3'},
+  {subject:'JAVA',q:'Which method adds an element to the end of a Java LinkedList?',options:['push()','enqueue()','add()'],answer:'3'},
+  {subject:'JAVA',q:'In Java OOP, which concept allows a method to have multiple forms?',options:['Encapsulation','Polymorphism','Abstraction'],answer:'2'},
+  {subject:'JAVA',q:'Which Java class is used to build mutable strings efficiently in loops?',options:['String','StringBuffer','char[]'],answer:'2'},
+];
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let currentRole='student', currentUser=null;
+let examTimer=null, timeLeft=60, currentExamQs=[], selectedCO='CO1';
+let chartInst=null, facChartInst=null;
+
+const get=k=>JSON.parse(localStorage.getItem(k)||'null');
+const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* init storage — no seed questions; faculty must add their own */
+if(!get('users'))     set('users',[]);
+if(!get('results'))   set('results',[]);
+if(!get('questions')) set('questions',[]);
+
+/* ════════════════════════════════════════
+   NAV
+════════════════════════════════════════ */
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ════════════════════════════════════════
+   ROLE TABS
+════════════════════════════════════════ */
+function selectRole(role,el){
+  currentRole=role;
+  document.querySelectorAll('#loginPanel .role-tab').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+}
+let regRole='student';
+const rolePrefixes={student:'5',faculty:'1',admin:'9'};
+const passPrefixes={student:'3',faculty:'6',admin:'7'};
+const roleHints={
+  student:'Student — Login ID starts with <strong>5</strong> &amp; Password starts with <strong>3</strong>',
+  faculty:'Faculty — Login ID starts with <strong>1</strong> &amp; Password starts with <strong>6</strong>',
+  admin:  'Admin — Login ID starts with <strong>9</strong> &amp; Password starts with <strong>7</strong>'
+};
+function selectRegRole(role,el){
+  regRole=role;
+  document.querySelectorAll('#registerPanel .role-tab').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('regHint').innerHTML=roleHints[role];
+  document.getElementById('regIdLabel').textContent=role==='student'?'Student ID':role==='faculty'?'Faculty ID':'Admin ID';
+  const ph={student:{id:'e.g. 5001',pass:'e.g. 3••••'},faculty:{id:'e.g. 1001',pass:'e.g. 6••••'},admin:{id:'e.g. 9001',pass:'e.g. 7••••'}};
+  document.getElementById('regId').placeholder=ph[role].id;
+  document.getElementById('regPass').placeholder=ph[role].pass;
+  document.getElementById('regPass2').placeholder='Repeat password';
+}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+function toast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast '+type; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+/* ════════════════════════════════════════
+   REGISTER
+════════════════════════════════════════ */
+function register(){
+  const name=document.getElementById('regName').value.trim();
+  const id=document.getElementById('regId').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const pass2=document.getElementById('regPass2').value;
+  const idPfx=rolePrefixes[regRole];
+  const psPfx=passPrefixes[regRole];
+  const rLabel=cap(regRole);
+  if(!name) return toast('Please enter your full name','error');
+  if(!id.startsWith(idPfx)||id.length<2) return toast(`${rLabel} Login ID must start with "${idPfx}"`,'error');
+  if(!pass.startsWith(psPfx)) return toast(`${rLabel} password must start with "${psPfx}"`,'error');
+  if(pass.length<4) return toast('Password must be at least 4 characters','error');
+  if(pass!==pass2) return toast('Passwords do not match','error');
+  const users=get('users');
+  if(users.find(u=>u.id===id)) return toast('This ID is already registered','error');
+  users.push({id,name,password:pass,role:regRole});
+  set('users',users);
+  toast('Account created! Please sign in.','success');
+  showPanel('loginPanel');
+}
+
+/* ════════════════════════════════════════
+   LOGIN
+════════════════════════════════════════ */
+function login(){
+  const name=document.getElementById('loginName').value.trim();
+  const id=document.getElementById('loginId').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const idPfx=rolePrefixes[currentRole];
+  const psPfx=passPrefixes[currentRole];
+  const rLabel=cap(currentRole);
+  if(!name) return toast('Please enter your full name','error');
+  if(!id.startsWith(idPfx)) return toast(`${rLabel} Login ID must start with "${idPfx}"`,'error');
+  if(!pass.startsWith(psPfx)) return toast(`${rLabel} password must start with "${psPfx}"`,'error');
+  const user=(get('users')||[]).find(u=>u.id===id&&u.password===pass&&u.role===currentRole);
+  if(!user) return toast('Invalid credentials — ID or password not found','error');
+  // Allow name update on login if changed
+  if(user.name!==name){ user.name=name; const users=get('users'); const idx=users.findIndex(u=>u.id===id); if(idx>-1){users[idx].name=name;set('users',users);} }
+  currentUser={...user,name};
+  const displayName=name;
+  if(currentRole==='student'){
+    document.getElementById('stuName').textContent=displayName;
+    document.getElementById('stuAvatar').textContent=displayName[0].toUpperCase();
+    buildStudentDash();
+    showPanel('studentPanel');
+  } else if(currentRole==='faculty'){
+    document.getElementById('facName').textContent=displayName;
+    document.getElementById('facAvatar').textContent=displayName[0].toUpperCase();
+    loadQuestionBank();
+    showPanel('facultyPanel');
+  } else {
+    document.getElementById('admName').textContent=displayName;
+    document.getElementById('admAvatar').textContent=displayName[0].toUpperCase();
+    loadAdmin();
+    showPanel('adminPanel');
+  }
+}
+
+function logout(){
+  if(examTimer) clearInterval(examTimer);
+  examTimer=null; currentUser=null;
+  document.getElementById('loginName').value='';
+  document.getElementById('loginId').value='';
+  document.getElementById('loginPass').value='';
+  showPanel('loginPanel');
+}
+
+/* ════════════════════════════════════════
+   STUDENT DASHBOARD
+════════════════════════════════════════ */
+function buildStudentDash(){
+  loadStudentStats();
+  buildProgressBar();
+  buildCOList();
+  loadLeaderboard();
+}
+
+function loadStudentStats(){
+  const r=get('results')||[];
+  const mine=r.filter(x=>x.userId===currentUser.id);
+  document.getElementById('stuExamCount').textContent=mine.length;
+  document.getElementById('stuBestScore').textContent=mine.length?Math.max(...mine.map(x=>x.score)):'—';
+}
+
+/* ════════════════════════════════════════
+   PROGRESS BAR
+════════════════════════════════════════ */
+function buildProgressBar(){
+  const results=get('results')||[];
+  const mine=results.filter(r=>r.userId===currentUser.id);
+  const attempted=new Set(mine.map(r=>r.subject));
+  const coKeys=Object.keys(CO_META);
+  let done=0;
+  coKeys.forEach(key=>{
+    const seg=document.getElementById('seg-'+key);
+    const lbl=document.getElementById('plbl-'+key);
+    const co=CO_META[key];
+    if(attempted.has(key)){
+      done++;
+      seg.style.background=co.color;
+      seg.classList.add('done');
+      lbl.style.color=co.color;
+      lbl.classList.add('done');
+    } else {
+      seg.style.background='var(--border)';
+      seg.classList.remove('done');
+      lbl.style.color='var(--muted)';
+      lbl.classList.remove('done');
+    }
+  });
+  document.getElementById('progressDone').textContent=done;
+}
+
+/* ════════════════════════════════════════
+   CO LIST (dashboard)
+════════════════════════════════════════ */
+function buildCOList(){
+  const results=get('results')||[];
+  const mine=results.filter(r=>r.userId===currentUser.id);
+  const qs=get('questions')||[];
+
+  document.getElementById('coList').innerHTML=Object.entries(CO_META).map(([key,co])=>{
+    const attempts=mine.filter(r=>r.subject===key);
+    const best=attempts.length?Math.max(...attempts.map(r=>r.score)):null;
+    const qCount=qs.filter(q=>q.subject===key).length;
+    const locked=qCount===0;
+    const donePill=attempts.length>0?`<span class="co-done-pill">✓ Attempted</span>`:'';
+    const lockedPill=locked?`<span style="font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(107,114,128,.1);color:var(--muted)">🔒 No questions yet</span>`:'';
+    return `
+      <div class="co-list-item ${key===selectedCO?'selected-co':''} ${locked?'':''}}"
+           style="--co-color:${locked?'var(--border)':co.color};opacity:${locked?.6:1}"
+           onclick="${locked?'toast(\'Faculty has not added questions for '+key+' yet\',\'error\')':'openPreview(\''+key+'\',this)'}">
+        <div class="co-list-icon" style="background:${locked?'var(--muted)':co.color}">${co.label}</div>
+        <div class="co-list-body">
+          <div class="co-list-label">${co.label} — ${co.name}</div>
+          <div class="co-list-sub">${co.btl} · ${qCount} question${qCount!==1?'s':''}</div>
+        </div>
+        <div class="co-list-meta">
+          ${locked?lockedPill:donePill}
+          ${best!==null&&!locked?`<span style="font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:var(--accent2)">${best}pts</span>`:''}
+          ${!locked?'<span class="co-arrow">›</span>':''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   CO PREVIEW
+════════════════════════════════════════ */
+function openPreview(key, el){
+  selectedCO=key;
+  document.querySelectorAll('.co-list-item').forEach(i=>i.classList.remove('selected-co'));
+  if(el) el.classList.add('selected-co');
+
+  const co=CO_META[key];
+  const results=get('results')||[];
+  const mine=results.filter(r=>r.userId===currentUser.id&&r.subject===key);
+  const qs=(get('questions')||[]).filter(q=>q.subject===key);
+
+  // Hero
+  document.getElementById('previewHero').style.background=`linear-gradient(135deg, ${co.color} 0%, ${co.color}cc 100%)`;
+  document.getElementById('previewLabel').textContent=co.label;
+  document.getElementById('previewTitle').textContent=co.name;
+  document.getElementById('previewBtl').textContent=co.btl;
+
+  // Meta chips
+  document.getElementById('previewQCount').textContent=qs.length;
+  document.getElementById('previewAttempts').textContent=mine.length;
+  document.getElementById('previewBest').textContent=mine.length?Math.max(...mine.map(r=>r.score))+'pts':'—';
+
+  // Full syllabus topics by section
+  document.getElementById('syllabusTopics').innerHTML=co.sections.map(sec=>`
+    <div class="syllabus-section">
+      <div class="syllabus-section-title">📘 ${sec.title}</div>
+      <div class="topic-grid">
+        ${sec.topics.map(t=>`<span class="topic-chip">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  showPanel('previewPanel');
+}
+
+/* ════════════════════════════════════════
+   LEADERBOARD
+════════════════════════════════════════ */
+function loadLeaderboard(){
+  const results=get('results')||[];
+  const sorted=[...results].sort((a,b)=>b.score-a.score).slice(0,8);
+  const div=document.getElementById('leaderboard');
+  if(!sorted.length){div.innerHTML='<div class="empty-state"><div class="empty-icon">🏆</div>No scores yet</div>';return;}
+  const medals=['gold','silver','bronze'],emojis=['🥇','🥈','🥉'];
+  div.innerHTML=sorted.map((r,i)=>`
+    <div class="lb-row">
+      <span class="lb-rank ${medals[i]||''}">${emojis[i]||(i+1)}</span>
+      <span class="co-badge co-${r.subject}" style="margin:0 8px">${r.subject}</span>
+      <span style="flex:1">Student ${r.userId||'?'}</span>
+      <span class="lb-score">${r.score}/${r.total}</span>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════
+   FACULTY TAB SWITCHER
+════════════════════════════════════════ */
+function switchFacTab(tab, el){
+  document.querySelectorAll('#facultyPanel .role-tab').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('facQuestionsTab').style.display = tab==='questions'?'block':'none';
+  document.getElementById('facResultsTab').style.display   = tab==='results'  ?'block':'none';
+  if(tab==='results') loadFacultyResults();
+}
+
+/* ════════════════════════════════════════
+   FACULTY — ADD / LIST / DELETE
+   Questions are tagged with facultyId
+════════════════════════════════════════ */
+function addQuestion(){
+  const subject=document.getElementById('fSubject').value;
+  const q=document.getElementById('fQuestion').value.trim();
+  const o1=document.getElementById('fOpt1').value.trim();
+  const o2=document.getElementById('fOpt2').value.trim();
+  const o3=document.getElementById('fOpt3').value.trim();
+  const ans=document.getElementById('fAnswer').value;
+  if(!q||!o1||!o2||!o3) return toast('Please fill all fields','error');
+  const qs=get('questions');
+  qs.push({subject,q,options:[o1,o2,o3],answer:ans,facultyId:currentUser.id});
+  set('questions',qs);
+  ['fQuestion','fOpt1','fOpt2','fOpt3'].forEach(id=>document.getElementById(id).value='');
+  toast('Question added!','success');
+  loadQuestionBank();
+}
+
+function loadQuestionBank(){
+  // Show only THIS faculty's questions
+  const all=get('questions')||[];
+  const qs=all.filter(q=>q.facultyId===currentUser.id);
+  document.getElementById('qCount').textContent=qs.length;
+  const div=document.getElementById('questionBank');
+  if(!qs.length){div.innerHTML='<div class="empty-state"><div class="empty-icon">📝</div>You have not added any questions yet</div>';return;}
+  // Map back to global index for deletion
+  div.innerHTML=qs.map(q=>{
+    const globalIdx=all.indexOf(q);
+    return `
+    <div class="q-item">
+      <span class="co-badge co-${q.subject}">${q.subject}</span>
+      <span class="q-item-text">${q.q}</span>
+      <button class="btn btn-sm btn-danger" onclick="deleteQuestion(${globalIdx})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteQuestion(i){
+  const qs=get('questions');
+  // Only allow deleting own questions
+  if(qs[i]?.facultyId!==currentUser.id) return toast('You can only delete your own questions','error');
+  qs.splice(i,1);set('questions',qs);
+  toast('Question removed');loadQuestionBank();
+}
+
+/* ════════════════════════════════════════
+   FACULTY — VIEW RESULTS
+   Shows results only for exams using this faculty's questions
+════════════════════════════════════════ */
+function loadFacultyResults(){
+  const allResults=get('results')||[];
+  // Results tagged with this faculty's id
+  const myResults=allResults.filter(r=>r.facultyId===currentUser.id);
+
+  document.getElementById('facTotalExams').textContent=myResults.length;
+  document.getElementById('facAvgScore').textContent=myResults.length
+    ?(myResults.reduce((a,r)=>a+r.score,0)/myResults.length).toFixed(1):'—';
+
+  const div=document.getElementById('facResults');
+  if(!myResults.length){
+    div.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div>No student results yet for your questions</div>';
+  } else {
+    div.innerHTML=[...myResults].reverse().map(r=>`
+      <div class="lb-row">
+        <span class="co-badge co-${r.subject}">${r.subject}</span>
+        <span style="flex:1;padding:0 10px"><strong>${r.userName||r.userId||'?'}</strong> (${r.userId})</span>
+        <span style="font-size:.75rem;color:var(--muted)">${new Date(r.date).toLocaleDateString()}</span>
+        <span class="lb-score" style="margin-left:12px">${r.score}/${r.total}</span>
+      </div>`).join('');
+  }
+
+  // Chart — avg score per subject for this faculty
+  const subjects=[...new Set(myResults.map(r=>r.subject))];
+  const avgScores=subjects.map(s=>{
+    const sr=myResults.filter(r=>r.subject===s);
+    return +(sr.reduce((a,r)=>a+r.score,0)/sr.length).toFixed(1);
+  });
+  const colMap={CO1:'rgba(124,58,237,.75)',CO2:'rgba(8,145,178,.75)',CO3:'rgba(217,119,6,.75)',CO4:'rgba(22,163,74,.75)',CO5:'rgba(220,38,38,.75)',MATH:'rgba(15,118,110,.75)',DSA:'rgba(180,83,9,.75)',JAVA:'rgba(234,88,12,.75)'};
+
+  if(facChartInst) facChartInst.destroy();
+  facChartInst=new Chart(document.getElementById('facScoreChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:subjects,
+      datasets:[{
+        label:'Avg Score',data:avgScores,
+        backgroundColor:subjects.map(s=>colMap[s]||'rgba(100,100,100,.6)'),
+        borderRadius:8,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' Avg: '+ctx.raw}}},
+      scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.05)'},ticks:{stepSize:1}},x:{grid:{display:false}}}
+    }
+  });
+}
+
+/* ════════════════════════════════════════
+   EXAM — only uses questions from any faculty
+   Result is tagged with the faculty who set those questions
+════════════════════════════════════════ */
+function startExam(){
+  const all=get('questions')||[];
+  const pool=all.filter(q=>q.subject===selectedCO);
+  if(!pool.length) return toast('No questions available for '+selectedCO+' yet. Please wait for faculty to add questions.','error');
+  currentExamQs=[...pool].sort(()=>Math.random()-.5).slice(0,10);
+  const co=CO_META[selectedCO];
+  document.getElementById('examTitle').textContent=selectedCO+' — '+co.name;
+  document.getElementById('examSubLabel').textContent=currentExamQs.length+' questions · 60 seconds · '+co.btl;
+  document.getElementById('questionsList').innerHTML=currentExamQs.map((q,i)=>`
+    <div class="question-block">
+      <div class="q-num"><span class="co-badge co-${selectedCO}">${selectedCO}</span> &nbsp; Question ${i+1}</div>
+      <div class="q-text">${q.q}</div>
+      ${q.options.map((opt,j)=>`
+        <label class="option-label">
+          <input type="radio" name="q${i}" value="${j+1}"> ${opt}
+        </label>`).join('')}
+    </div>`).join('');
+  if(examTimer) clearInterval(examTimer);
+  timeLeft=60; updateTimerDisplay();
+  examTimer=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(examTimer);submitExam();}},1000);
+  showPanel('examPanel');
+}
+
+function updateTimerDisplay(){
+  const t=document.getElementById('timer');
+  t.textContent=`${Math.floor(timeLeft/60).toString().padStart(2,'0')}:${(timeLeft%60).toString().padStart(2,'0')}`;
+  t.className='timer-box'+(timeLeft<=10?' danger':'');
+}
+
+function submitExam(){
+  if(examTimer) clearInterval(examTimer);
+  let score=0;
+  currentExamQs.forEach((q,i)=>{
+    const sel=document.querySelector(`input[name="q${i}"]:checked`);
+    if(sel&&sel.value===q.answer) score++;
+  });
+  const total=currentExamQs.length;
+  // Tag result with the faculty who created the majority of questions in this exam
+  const facultyId=currentExamQs[0]?.facultyId||null;
+  const results=get('results')||[];
+  results.push({userId:currentUser?.id||'anon', userName:currentUser?.name||currentUser?.id||'Student', subject:selectedCO,score,total,facultyId,date:new Date().toISOString()});
+  set('results',results);
+
+  const badge=document.getElementById('resultCOBadge');
+  badge.textContent=selectedCO+' — '+CO_META[selectedCO].name;
+  badge.className='co-badge co-'+selectedCO;
+  document.getElementById('resultScore').textContent=score;
+  document.getElementById('resultOutOf').textContent='out of '+total;
+  const pct=total?Math.round(score/total*100):0;
+  document.getElementById('resultMsg').textContent=pct>=80?'🎉 Excellent work!':pct>=50?'👍 Good effort!':'📚 Keep practising!';
+  showPanel('resultPanel');
+}
+
+function goToDashboard(){buildStudentDash();showPanel('studentPanel');}
+function retryExam(){startExam();}
+
+/* ════════════════════════════════════════
+   ADMIN — sees everything
+════════════════════════════════════════ */
+function loadAdmin(){
+  const results=get('results')||[];
+  document.getElementById('admTotalExams').textContent=results.length;
+  document.getElementById('admAvgScore').textContent=results.length
+    ?(results.reduce((a,r)=>a+r.score,0)/results.length).toFixed(1):'—';
+  const coKeys=Object.keys(CO_META);
+  const coAvg=coKeys.map(co=>{
+    const r=results.filter(x=>x.subject===co);
+    return r.length?(r.reduce((a,x)=>a+x.score,0)/r.length).toFixed(1):0;
+  });
+  const div=document.getElementById('adminResults');
+  if(!results.length){
+    div.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div>No results yet</div>';
+  } else {
+    div.innerHTML=[...results].reverse().map(r=>`
+      <div class="lb-row">
+        <span class="co-badge co-${r.subject}">${r.subject}</span>
+        <span style="flex:1;padding:0 10px"><strong>${r.userName||r.userId||'?'}</strong> (${r.userId})</span>
+        <span style="font-size:.75rem;color:var(--muted);margin-right:8px">Faculty: ${r.facultyId||'—'}</span>
+        <span style="font-size:.75rem;color:var(--muted)">${new Date(r.date).toLocaleDateString()}</span>
+        <span class="lb-score" style="margin-left:12px">${r.score}/${r.total}</span>
+      </div>`).join('');
+  }
+  if(chartInst) chartInst.destroy();
+  chartInst=new Chart(document.getElementById('scoreChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:coKeys.map(k=>k+' — '+CO_META[k].name.split(' ').slice(0,2).join(' ')),
+      datasets:[{
+        label:'Avg Score',data:coAvg,
+        backgroundColor:['rgba(124,58,237,.75)','rgba(8,145,178,.75)','rgba(217,119,6,.75)','rgba(22,163,74,.75)','rgba(220,38,38,.75)','rgba(15,118,110,.75)','rgba(180,83,9,.75)','rgba(234,88,12,.75)'],
+        borderRadius:8,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' Avg: '+ctx.raw}}},
+      scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.05)'},ticks:{stepSize:1}},x:{grid:{display:false}}}
+    }
+  });
+}
+
+/* init */
+document.getElementById('regHint').innerHTML=roleHints['student'];
+document.getElementById('regId').placeholder='e.g. 5001';
+document.getElementById('regPass').placeholder='e.g. 3••••';
+</script>
+</body>
+</html>
